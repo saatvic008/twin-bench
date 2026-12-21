@@ -1,44 +1,48 @@
-\# TWIN-BENCH
+# TWIN-BENCH
 
+**A reproducible fault environment + benchmark for closed-loop order fallout remediation agents.**
 
+> **Status: W1 — skeleton.** Nothing is implemented yet. This page documents the design. Results appear only when measured.
 
-A synthetic telco environment and benchmark for evaluating closed-loop order fallout remediation agents.
+## The problem
+You cannot honestly evaluate a remediation agent against a production network, and hand-written test cases miss the messy reality of order fallout: stale inventory, partial failures, config drift, duplicate delivery. Without a shared, seeded environment, every "my agent fixes 90% of fallouts" claim is unfalsifiable.
 
+## What it provides
+A synthetic telco environment that any agent — rules-only, RAG, ReAct, or planner-based — runs against with identical tasks and identical fault seeds, so results are comparable.
 
+```
+        agent under test
+              │  MCP tools (read / write scopes)
+              ▼
+   ┌────────────────────────────┐
+   │  simulated NMS / EMS       │
+   │  elements = state machines │
+   │  + seeded fault injection  │
+   └────────────────────────────┘
+              │  orders + telemetry
+              ▼
+        benchmark scorer
+```
 
-\## Why this exists
+## Fault modes (planned — seeded, reproducible)
+| Mode | What it simulates |
+|---|---|
+| Partial failure | Step reports success, downstream effect missing |
+| Stale inventory | Read returns outdated resource state |
+| Config drift | Element config diverges from intended |
+| Timeout | Element never responds |
+| Duplicate delivery | Same order/message arrives twice |
+| Version skew | Catalog/schema version mismatch |
 
-Remediation agents cannot be honestly evaluated against production networks, and hand-written test cases don't capture the messy reality of order fallout: stale inventory, partial failures, config drift, duplicate delivery. TWIN-BENCH provides a reproducible, seeded fault environment so any agent — rules-only, RAG, ReAct, or planner-based — can be measured on the same tasks with the same seeds.
+## Planned components
+- [ ] Network-element state machines (NMS/EMS)
+- [ ] Seeded fault-injection API (six modes above)
+- [ ] Synthetic order + telemetry generator — LOBs: B2C, SME, B2B enterprise, wholesale, shared services
+- [ ] MCP tool surface (read vs write scopes)
+- [ ] Benchmark task suites + baselines + held-out seeds
 
+## Relationship
+The environment [`fallout-zero`](https://github.com/saatvic008/fallout-zero) runs against. Grows underneath it from W2.
 
-
-\## What it will contain (planned — not built yet)
-
-\- Simulated network elements (NMS/EMS) as state machines with configurable fault injection
-
-\- Six seeded fault modes: partial failure, stale inventory, config drift, timeout, duplicate delivery, version skew
-
-\- Synthetic order and telemetry generator across LOBs (B2C, SME, B2B enterprise, wholesale, shared services)
-
-\- MCP tool surface for agents, with read vs write scopes
-
-\- Benchmark task suites with baselines and held-out seeds
-
-
-
-\## Relationship
-
-This is the environment the `fallout-zero` repo runs against. The twin grows underneath it from W2.
-
-
-
-\## Results
-
+## Results
 None yet. Numbers appear here only when measured.
-
-
-
-\## Status
-
-W1: repository skeleton. Nothing is implemented yet.
-
